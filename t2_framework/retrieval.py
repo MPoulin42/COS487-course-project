@@ -33,8 +33,7 @@ class CollectionStats:
 
     @classmethod
     def from_mapping(cls, payload: Mapping[str, object]) -> "CollectionStats":
-        """FIXME with T1's collection keys.
-        """
+        """Build from a mapping with the CollectionStats keys (``documents`` is optional)."""
         required = ("inverted_index", "df", "doc_lengths", "num_docs", "avg_doc_length")
         missing = [key for key in required if key not in payload]
         if missing:
