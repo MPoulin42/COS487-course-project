@@ -56,6 +56,8 @@ the app with `python app.py --data-dir DATA --queries-dir QUERIES --team TEAM --
 | `neural/` | Part 2 corpus cleaning, training data, fine-tuning, encoding, dense/sparse retrievers |
 | `app.py`, `templates/`, `static/` | Flask search interface and annotation page |
 | `run_experiments.py`, `run_part2.py`, `eval_metrics.py` | Result-file generation and evaluation |
+| `paper/` | Part 2 report (`paper.tex`, compiled `paper.pdf`) and the scripts that make its tables and figures |
+| `Retrieval Results.zip` | Part 1 TF-IDF/BM25 run files (team `NJMB`). It holds 7 of the 8: `NJMB_paragraph_bm25_test.tsv` is missing, so regenerate it with `bash run.sh experiments` if it is needed |
 
 Paper-level documents are title + abstract; paragraph-level documents are single paragraphs.
 
@@ -64,11 +66,13 @@ Paper-level documents are title + abstract; paragraph-level documents are single
 * Part 1: Nicolas Borelli, Jobe Odulio, Mathieu Poulin, Brady Roy (see git history).
 * Part 2: Mathieu Poulin (neural retrieval pipeline, experiments, interface, report).
 
-# COS487 T2 Retrieval API
+# Part 1 retrieval API (`t2_framework`)
 
-T2 owns the scoring and ranking layer. T1 owns document extraction, tokenization, and index/statistics construction. T4 imports the public interface directly from `t2_framework/retrieval.py`; a separate `api.py` wrapper is unnecessary.
+`t2_framework/retrieval.py` scores and ranks with TF-IDF and BM25. The Part 2 models do not go through it:
+`neural/retrievers.py` returns results in the same `{"id", "score", "rank"}` shape, and `search()` in `app.py` sends
+each model to the right one.
 
-## Public interface T4 calls
+## Public interface
 
 ```python
 from t2_framework.retrieval import search, get_paper, get_paragraph, tokenize
@@ -79,14 +83,24 @@ paper = get_paper("2408.00001")
 # {"paper_id": "2408.00001", "title": "...", "abstract": "..."}
 paragraph = get_paragraph("2408.00001_1")
 # {"para_id": "2408.00001_1", "paper_id": "2408.00001", "text": "..."}
-tokens = tokenize("Query text")  # calls the configured T1 tokenizer
+tokens = tokenize("Query text")  # the configured tokenizer
 ```
 
-`configure_retrieval(...)` is an application-startup function, not a per-query call. The application must call it once with T1's real `CollectionStats` for both `paper` and `paragraph`, the full per-paper JSON records, and T1's tokenizer. The four public functions above do not guess paths or load mock data implicitly.
+`configure_retrieval(...)` is called once at startup, not per query. `pipeline.build_system` does that: it reads the
+per-paper JSON files, builds the paper and paragraph `CollectionStats` with the Part 1 tokenizer (or loads them from
+`index_cache.pkl`), and passes them to `configure_retrieval` with the paper records and the tokenizer. The public
+functions never guess paths or load mock data.
 
-## T1 → T2 startup configuration
+```python
+import pipeline
 
-T1's collection export must provide both `paper` and `paragraph`. Each collection uses this exact schema:
+pipeline.build_system("DATA_DIR", "index_cache.pkl")   # first run indexes the collection and writes the cache
+hits = pipeline.api.search("graph neural networks", model="bm25", level="paragraph", k=10)
+```
+
+## Data formats
+
+Each collection (`paper` and `paragraph`) is a `CollectionStats` with these fields:
 
 ```json
 {
@@ -98,7 +112,7 @@ T1's collection export must provide both `paper` and `paragraph`. Each collectio
 }
 ```
 
-Each per-paper source JSON should use this schema (matching the supplied `2408.00001.json`):
+Each per-paper source JSON uses this schema (as in the supplied `2408.00001.json`):
 
 ```json
 {
@@ -111,41 +125,15 @@ Each per-paper source JSON should use this schema (matching the supplied `2408.0
 }
 ```
 
-At startup, convert each collection payload to `CollectionStats` and load the source records by paper ID, then configure the API:
-
-```python
-import json
-from pathlib import Path
-from t2_framework import CollectionStats
-from t2_framework.retrieval import configure_retrieval
-from t1_preprocessing import tokenize  # replace with T1's actual import
-
-bundle = json.loads(Path("t1_index_bundle.json").read_text(encoding="utf-8"))
-paper_collection = CollectionStats.from_mapping(bundle["paper"])
-paragraph_collection = CollectionStats.from_mapping(bundle["paragraph"])
-
-records = {}
-for path in Path("paper_json").glob("*.json"):
-    record = json.loads(path.read_text(encoding="utf-8"))
-    records[str(record["paper_id"])] = record
-
-configure_retrieval(
-    paper_collection=paper_collection,
-    paragraph_collection=paragraph_collection,
-    paper_records=records,
-    tokenizer=tokenize,
-)
-```
-
-The `t1_preprocessing` module name and paths above are placeholders to replace with T1's actual names. This configuration intentionally raises errors if files, fields, IDs, or tokenizer do not match; it does not substitute mock data.
+`pipeline.load_records` also accepts a file holding a list of papers, and paragraphs given as a list.
 
 ## Scoring details
 
 - `t2_framework/scoring.py` implements TF-IDF and BM25 directly. It does not use `scikit-learn`, `PyTerrier`, or `rank-bm25`.
 - TF-IDF uses the course-demo weighting `tf_weight = 1 + log10(tf)`, `idf = log10(N / df)`, and cosine normalization.
-- BM25 defaults to `k1=1.5`, `b=0.75` and positive RSJ IDF `ln(1 + (N-df+0.5)/(df+0.5))`.
-- If the instructor/team specifies a different exact formula variant, update and document it before official runs.
-- Query tokenization must be T1's exact tokenizer, including stemming, stopwords, case folding, and punctuation rules.
+- BM25 uses `k1=1.5`, `b=0.75` and the positive RSJ IDF `ln(1 + (N-df+0.5)/(df+0.5))`; each distinct query term counts once.
+- Queries and documents go through the same tokenizer (`tokenizationandtfidf.tokenize`): HTML stripped, lowercased,
+  alphabetic tokens only (`\b[a-z]+\b`), NLTK English stop words removed, no stemming.
 
 ## Errors are intentional
 
@@ -153,20 +141,9 @@ The `t1_preprocessing` module name and paths above are placeholders to replace w
 - Missing collection fields or mismatched IDs: `ValueError` names the missing/mismatched data.
 - Unknown model/level or negative `k`: `ValueError`.
 - Unknown paper/paragraph IDs: `KeyError`.
-- Missing JSON paths: `FileNotFoundError`.
-
-No public API method automatically loads mock data. Mock data exists only for explicitly running tests.
-
-## Run tests
-
-From the project directory:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-The tests use small declared fixtures to test contracts and file formats. They do not validate retrieval quality over the real corpus
+- No paper JSON found under the data folder: `FileNotFoundError`.
 
 ## TREC output
 
-` t2_framework/io_utils.py ` writes six-column TREC runs: `qid Q0 docid rank score run_id`. Generate the eight official files only after configuring the API with T1's real collections and tokenizer.
+`run_experiments.py` (Part 1) and `run_part2.py` (Part 2) write six-column TREC runs, tab-separated, top 100 per query:
+`qid Q0 docid rank score run_id`.
