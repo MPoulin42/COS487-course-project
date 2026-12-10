@@ -1,10 +1,27 @@
-name: ir-part1
+name: ir-project
 channels:
   - conda-forge
 dependencies:
   - python=3.11
   - pip
   - pip:
+      # Part 1
       - flask
       - beautifulsoup4
       - nltk
+      # Part 2 (neural retrieval). The CS GPU servers' NVIDIA driver supports CUDA <= 12.4, and the
+      # default PyPI torch wheel needs a newer driver ("driver too old"), so take the cu124 build.
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.*
+      - sentence-transformers==6.2.0
+      - transformers==5.5.0
+      - huggingface-hub>=1.5,<2
+      - datasets>=3.6
+      - accelerate>=1.2
+      - numpy
+      - scipy
+      - matplotlib
+      # Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review]
+      # Part 3 (LLM models) needs no new packages: it uses torch, transformers (Qwen3 models need >= 4.51;
+      # 5.5.0 is pinned above), accelerate, huggingface-hub (cache clean-up) and numpy listed above.
+      # End of Claude-generated block.

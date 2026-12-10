@@ -1,0 +1,15 @@
+{
+  "expansion_total_s": 0.0,
+  "Poulin_paper_Model1_study_search_s_per_query": 0.00144397477991879,
+  "Poulin_paragraph_Model1_study_search_s_per_query": 0.0007980505647137761,
+  "Poulin_paper_Model1_test_search_s_per_query": 0.0005027500791475177,
+  "Poulin_paragraph_Model1_test_search_s_per_query": 0.0007846308443695307,
+  "Poulin_paper_Model2_study_rerank_s_per_query": 1.5025647038556635,
+  "Poulin_paper_Model2_test_rerank_s_per_query": 1.387264569312334,
+  "Poulin_paragraph_Model2_study_rerank_s_per_query": 1.2810738255521283,
+  "Poulin_paragraph_Model2_test_rerank_s_per_query": 1.2790278420038521,
+  "Poulin_paper_Model3_study_rerank_s_per_query": 0.5255909842085094,
+  "Poulin_paper_Model3_test_rerank_s_per_query": 0.5291820015124976,
+  "Poulin_paragraph_Model3_study_rerank_s_per_query": 0.5861900100605563,
+  "Poulin_paragraph_Model3_test_rerank_s_per_query": 0.5859466190477833
+}
