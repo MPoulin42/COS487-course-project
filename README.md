@@ -170,3 +170,42 @@ The tests use small declared fixtures to test contracts and file formats. They d
 ## TREC output
 
 ` t2_framework/io_utils.py ` writes six-column TREC runs: `qid Q0 docid rank score run_id`. Generate the eight official files only after configuring the API with T1's real collections and tokenizer.
+
+<!-- Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review] -->
+## Part 3: retrieval with open-source LLMs
+
+```bash
+bash install.sh && conda activate ir-project          # same environment as Part 2 (no new packages)
+export HF_HOME=/path/to/your/netstore/hf_cache        # CS servers: model downloads on netstore
+bash run.sh part3 DATA_DIR QUERIES_DIR Poulin --remove-models   # GPU; needs models/dense/final + indexes/dense
+```
+
+| Model | What it does | Code |
+| --- | --- | --- |
+| Model1 | LLM query expansion (query2doc): `Qwen/Qwen3-4B-Instruct-2507` writes a pseudo-passage per query (greedy); query + passage is searched with the fine-tuned Part 2 dense retriever | `llm/expansion.py` |
+| Model2 | LLM re-ranking: the Part 2 dense top 100 re-ordered by `Qwen/Qwen3-Reranker-0.6B` yes/no log-odds | `llm/rerank.py` |
+| Model3 | RRF(BM25, dense, Model1) top 100, re-ranked by the same LLM, final RRF of fused rank and LLM rank | `llm/fusion.py`, `llm/rerank.py` |
+
+`run_part3.py` writes `Retrieval Results/Poulin_{paper,paragraph}_Model{1,2,3}_{study,test}.tsv`, caches every LLM
+output in `llm_cache/` (re-runs read the cache and reproduce the files exactly), records timings in
+`search_times_part3.json`, and evaluates BM25 (Part 1 best), dense (Part 2 best) and Models 1-3 on Study with
+`eval_metrics.py` (all metrics, both MRR/P@5 variants, paired t-test + randomization test between every pair):
+`part3_{paper,paragraph}_{summary,sig,per_query}.csv`. The `Retrieval Results/` folder is git-ignored and must
+be present (Part 1 BM25 and Part 2 dense runs are inputs). See `PART3_NOTES.md` for the step-by-step server run.
+
+Manual Test qrel for the best Part 3 model (labels are assigned by hand; nothing is pre-filled):
+`python app.py --data-dir DATA --queries-dir QUERIES --team Poulin --best-model Model2 --part 3 --annotate-only`
+then open `/annotate`; labels go to `Poulin_qrel_part3_test.tsv`.
+<!-- End of Claude-generated block. -->
+
+## AI tool disclosure
+
+<!-- Drafted with Claude (Opus 5.5), Dec 2026, from the author's LLM-use log. [Mathieu: confirm or edit before submitting] -->
+| Date | Tool | Used for | Not used for |
+| --- | --- | --- | --- |
+| Nov 16, 2026 | Claude (Opus 5.5), Anthropic | First-draft design and code scaffold for the three Part 3 models (`llm/`, `run_part3.py`), the `part3` mode of `run.sh`, the Part 3 README section, `PART3_NOTES.md` and a first draft of the Part 3 paper sections (`paper/part3_draft.tex`) | Relevance labels: every Test qrel label was assigned manually by the author |
+| Dec 9, 2026 | Claude (Opus 5.5), Anthropic | Review of the uncommitted Part 3 code, a stubbed end-to-end dry run, an fp16 fallback for GPUs without bfloat16, `.gitignore` entries, this disclosure section | Relevance labels; reported results (all numbers come from `eval_metrics.py` runs) |
+
+Every AI-generated file or block is labeled in place ("Generated with Claude (Opus 5.5)"). The author reviewed, ran and
+can explain all submitted code. The retrieval system itself uses only open-weight LLMs (Qwen3, Apache 2.0); no closed-source
+LLM is part of the system.

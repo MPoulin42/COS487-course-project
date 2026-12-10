@@ -17,3 +17,12 @@ neural_cache/
 models/
 indexes/
 search_times_part2.json
+
+# LaTeX build artifacts and local submission packaging
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+submission/
+smoke_out/
+smoke_cache/

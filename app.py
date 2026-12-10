@@ -5,6 +5,9 @@ Models: TF-IDF and BM25 (Part 1); fine-tuned dense bi-encoder and SPLADE (Part 2
 when their model and index folders exist (see neural/).
 
     python app.py --data-dir DATA [--queries-dir QUERIES --team TEAM --best-model dense]
+    Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review]
+    Part 3:  python app.py --data-dir DATA --queries-dir QUERIES --team Poulin \
+        --best-model Model2 --part 3 --annotate-only     # labels go to Poulin_qrel_part3_test.tsv
 
 Pages: /  search,  /paper/<id>  full paper,  /annotate  Test-query qrel annotation (needs --queries-dir).
 """
@@ -247,6 +250,11 @@ def _top_paragraph(qid: str, query: str) -> str | None:
                 parts = line.split()
                 if len(parts) == 6 and parts[3] == "1":
                     _TOP1[parts[0]] = parts[2]
+    # Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review]
+    # Part 3 models (Model1-3) cannot be searched live; their top paragraph comes only from the run file.
+    if qid not in _TOP1 and CFG["best_model"] not in available_models():
+        return None
+    # End of Claude-generated block.
     if qid not in _TOP1:
         hits = search(query, CFG["best_model"], "paragraph", 1)
         _TOP1[qid] = hits[0]["id"] if hits else None
@@ -306,7 +314,10 @@ def main() -> None:
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--queries-dir", help="enables the /annotate page (needs Test.json)")
     ap.add_argument("--team", default="team")
-    ap.add_argument("--best-model", default="bm25", choices=["bm25", "tfidf", "dense", "sparse"],
+    # Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review]
+    # Part 3: "Model1"/"Model2"/"Model3" annotate TEAM_paragraph_ModelN_test.tsv (use with --part 3).
+    ap.add_argument("--best-model", default="bm25", choices=["bm25", "tfidf", "dense", "sparse", "Model1", "Model2", "Model3"],
+    # End of Claude-generated block.
                     help="model whose top paragraph per Test query is annotated")
     ap.add_argument("--part", type=int, default=2, help="project part, used in the qrel file name")
     ap.add_argument("--dense-checkpoint", default="models/dense/final")

@@ -1,0 +1,114 @@
+% First draft generated with Claude (Opus 5.5); to be revised, verified, and labeled per the COS 487 AI policy.
+% Generated with Claude (Opus 5.5), Nov 2026, as AI coding help permitted by the COS 487 AI policy. Verified and adapted by: [Mathieu: confirm after review]
+% Draft LaTeX sections for the Part 3 paper. paper.tex is NOT modified. Suggested use: copy paper.tex to a new
+% paper_part3.tex, replace its body with these sections after revising them, and keep only the BM25 and dense
+% methodology from Parts 1-2 (as the handout requires). Every number below is a TODO; no results are invented.
+\providecommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\noindent\fbox{\parbox{\columnwidth}{\textbf{First draft generated with Claude (Opus 5.5); to be revised, verified, and labeled per the COS 487 AI policy.}}}
+
+% Suggested title: LLMs for Scientific Search: Query Expansion, Re-Ranking and Hybrid Cascades over arXiv Papers and Paragraphs
+% Suggested subtitle: COS 487 Introduction to Information Retrieval, Course Project Part 3
+
+\begin{abstract}
+\todo{Write last. One sentence each: task and collection; the three LLM models; best model and its Study nDCG / MRR at both levels vs.\ dense (Part 2) and BM25 (Part 1), with significance; where LLMs help (difficulty level) and where they fail; cost per query.}
+\end{abstract}
+
+\section{Introduction}
+This part continues the system of Parts 1 and 2. In Part 2 a fine-tuned dense bi-encoder was the best model at both levels (Study paragraph nDCG 0.529 vs.\ 0.415 for BM25), but three weaknesses remained: heavily paraphrased Hard queries, rank-1 errors where a relevant paragraph sits lower in the top 100, and exact identifiers and numbers that dense vectors blur. The three models of this part use open-source large language models (LLMs) against each of these. \todo{verify the Part 2 numbers quoted here against part2\_*\_summary.csv.}
+\paragraph{Contributions.} (1) LLM query expansion feeding the Part 2 dense retriever; (2) pointwise LLM re-ranking of the dense top 100; (3) a hybrid cascade that fuses BM25, dense and expanded-dense rankings and re-ranks the fused pool with the LLM; (4) a comparison on every required metric with paired significance tests among the three models and against the best Part 1 and Part 2 models; (5) an analysis of successes, failures and cost; (6) a manually labeled Test qrel for the best Part 3 model.
+
+\section{Methodology}
+\subsection{Retained baselines}
+\paragraph{BM25 (best Part 1 model).} \todo{Shorten the Part 2 BM25 subsection to a few sentences: tokenizer, $k_1=1.5$, $b=0.75$, title+abstract vs.\ paragraph documents.}
+\paragraph{Fine-tuned dense retriever (best Part 2 model).} \todo{Shorten the Part 2 dense, pre-processing and fine-tuning subsections: all-distilroberta-v1, MNRL with hard negatives on Train only, 256 tokens, exact float16 GPU search.} SPLADE and TF-IDF are no longer described, as the handout asks.
+
+\subsection{Model 1: LLM query expansion}
+Following query2doc~\cite{query2doc} (related to HyDE~\cite{hyde}), an instruct LLM, \texttt{Qwen3-4B-Instruct-2507}~\cite{qwen3}, writes for every query a short passage ``from an arXiv paper published in 2024'' that answers it (at most 128 new tokens, greedy decoding). The expanded query is the original query followed by the passage; it is encoded by the unchanged fine-tuned dense model and searched in the existing Part 2 index, so no document is re-encoded. The query comes first, so the 256-token input limit can truncate only the passage. The intuition is that the passage supplies the technical vocabulary of relevant documents that a paraphrased query lacks; the risk is that a hallucinated passage pulls the query toward a wrong topic. \todo{Quote the exact prompt (llm/expansion.py) and 1--2 example expansions from llm\_cache/expansions.jsonl.}
+
+\subsection{Model 2: pointwise LLM re-ranking}
+The top 100 documents of the Part 2 dense run are re-scored one at a time by \texttt{Qwen3-Reranker-0.6B}~\cite{qwen3emb}, a Qwen3 LLM trained to answer ``yes'' or ``no'' to whether a document satisfies a query. The input is an instruction (paper level: is this title and abstract relevant; paragraph level: does this paragraph answer the question), the query and the document, truncated to 384 tokens; paragraphs are prefixed with the title of their paper. No text is generated: one forward pass gives the next-token logits, and the score is
+\[
+s(q,d)=\log\sum_{t\in Y}e^{z_t}-\log\sum_{t\in N}e^{z_t},
+\]
+the log-odds of the ``yes'' tokens $Y$ against the ``no'' tokens $N$. This is the pointwise approach of monoT5~\cite{monot5} with an LLM; listwise prompting~\cite{rankgpt} was not used because it is much more expensive for 100 candidates. The 100 candidates are sorted by $s$; ties keep the dense order.
+
+\subsection{Model 3: hybrid cascade}
+Part 2 found that BM25, dense and SPLADE retrieve largely different documents. Model 3 first fuses three first-stage rankings with reciprocal rank fusion (RRF)~\cite{rrf}, $\mathrm{RRF}(d)=\sum_r 1/(k+\mathrm{rank}_r(d))$ with the untuned $k=60$: BM25 (Part 1), dense (Part 2) and Model 1. The top 100 of the fused list are re-ranked by the same LLM as Model 2, and the final ranking is the RRF of the fused ranking and the LLM ranking, so a confident first-stage agreement can overrule an LLM error. \todo{Justify this choice in your own words; state that no parameter was tuned on Study or Test.}
+
+\subsection{Reproducibility}
+All three LLMs are open-weight (Apache 2.0) \todo{verify licenses}. Decoding is greedy, seeds are fixed (487), and every LLM output (expansions, re-ranking scores) is cached on disk keyed by model, prompt version, query and document, so a re-run reproduces the result files exactly. Code: \texttt{llm/}, \texttt{run\_part3.py}; command \texttt{bash run.sh part3 DATA QUERIES Poulin}.
+
+\section{Experimental Setup}
+\todo{Hardware (GPU model, memory), library versions (torch 2.6, transformers 5.5.0), batch sizes, and wall-clock times from search\_times\_part3.json and part3.log.} Evaluation follows Part 2: 250 Study queries; nDCG and nDCG@5 with linear gain; MRR and P@5 (also P@10) in two variants, relevance $\ge1$ and relevance $=2$; unjudged documents non-relevant. Significance: two-sided paired $t$-test and paired randomization test (10{,}000 sign flips)~\cite{smucker} between every pair of BM25, dense, Model 1, Model 2 and Model 3, which covers the comparisons among the three Part 3 models and of each against the best Part 1 and Part 2 models. \todo{Say whether a multiple-comparison correction is applied.}
+
+\section{Results}
+\begin{table*}[t]\caption{Study results (250 queries). \todo{fill from part3\_\{paper,paragraph\}\_summary.csv}}\label{tab:p3summary}
+\small\begin{tabular}{lrrrrrrrr}\toprule
+Model & nDCG & nDCG@5 & MRR$_{\ge1}$ & MRR$_{2}$ & P@5$_{\ge1}$ & P@5$_{2}$ & P@10$_{\ge1}$ & P@10$_{2}$ \\\midrule
+\multicolumn{9}{l}{\textit{Paper level}} \\
+BM25 (Part 1) & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Dense (Part 2) & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 1: expansion & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 2: LLM re-rank & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 3: hybrid cascade & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\\midrule
+\multicolumn{9}{l}{\textit{Paragraph level}} \\
+BM25 (Part 1) & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Dense (Part 2) & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 1: expansion & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 2: LLM re-rank & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 3: hybrid cascade & TODO & TODO & TODO & TODO & TODO & TODO & TODO & TODO \\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[t]\caption{Paired significance tests (difference, $p_t$, $p_r$). \todo{fill from part3\_\{level\}\_sig.csv; choose which pairs go in the main table and which in an appendix.}}\label{tab:p3sig}
+\small\begin{tabular}{lrrrrrr}\toprule
+Pair (A $-$ B) & nDCG & nDCG@5 & MRR$_{\ge1}$ & MRR$_{2}$ & P@5$_{\ge1}$ & P@5$_{2}$ \\\midrule
+Model 1 $-$ Model 2 & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 1 $-$ Model 3 & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model 2 $-$ Model 3 & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model $n$ $-$ Dense (Part 2), $n=1,2,3$ & TODO & TODO & TODO & TODO & TODO & TODO \\
+Model $n$ $-$ BM25 (Part 1), $n=1,2,3$ & TODO & TODO & TODO & TODO & TODO & TODO \\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table}[t]\caption{Cost per query. \todo{fill from search\_times\_part3.json}}\label{tab:p3time}
+\small\begin{tabular}{lrr}\toprule
+Model & Paper (s/query) & Paragraph (s/query) \\\midrule
+Dense (Part 2) & TODO & TODO \\
+Model 1 (generation + search) & TODO & TODO \\
+Model 2 (100 LLM calls) & TODO & TODO \\
+Model 3 & TODO & TODO \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Effectiveness and significance}
+\todo{Which model is best per level; size of gains over dense and BM25; which differences are significant (both tests); win/loss/tie counts.}
+
+\subsection{Efficiency}
+\todo{Generation and re-ranking cost vs.\ dense search; GPU memory; what is cached offline vs.\ paid per query in a live system.}
+
+\section{Result Analysis}
+\subsection{By query difficulty}
+\todo{Easy/Medium/Hard breakdown (eval\_metrics.py prints it); do expansions help Hard queries as hypothesized?}
+\subsection{Successes}
+\todo{2--3 concrete queries per model where it fixes a Part 2 failure, e.g.\ re-check the Part 2 failure queries 2012, 2056, 2175, 2232.}
+\subsection{Failures}
+\todo{Hallucinated or off-topic expansions; re-ranker errors on numbers/identifiers; truncation at 384 tokens; paper-level title+abstract limit; incomplete Study judgments (unjudged relevant documents).}
+\subsection{Test-set annotation}
+\todo{Best Part 3 model on Study; distribution of your manual 0/1/2 labels in Poulin\_qrel\_part3\_test.tsv overall and by difficulty; comparison with the Part 2 annotation. State that all labels were assigned manually.}
+\subsection{Strengths and weaknesses}
+\todo{Per model: what it is good at, its cost, its failure modes, interpretability.}
+
+\section{Conclusion and Future Work}
+\todo{Summary of findings. Possible future work: listwise LLM re-ranking, larger re-rankers, LLM-based embedding models (e.g.\ Qwen3-Embedding) for the first stage, fine-tuning the re-ranker on Train, multi-paragraph aggregation for paper retrieval, query-difficulty-dependent cascades.}
+
+\section*{Use of generative AI}
+\todo{Required by the course policy: state which code, text and diagrams were generated with Claude (Opus 5.5), how you verified them, and that relevance labels were assigned manually.}
+
+% --- bibliography entries to add to paper.tex's thebibliography (verify every entry before use) ---
+% \bibitem{query2doc} Liang Wang, Nan Yang, and Furu Wei. 2023. Query2doc: Query Expansion with Large Language Models. In Proc. EMNLP.
+% \bibitem{hyde} Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan. 2023. Precise Zero-Shot Dense Retrieval without Relevance Labels. In Proc. ACL.
+% \bibitem{qwen3} Qwen Team (An Yang et al.). 2025. Qwen3 Technical Report. arXiv:2505.09388.
+% \bibitem{qwen3emb} Yanzhao Zhang et al. 2025. Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models. arXiv:2506.05176.
+% \bibitem{monot5} Rodrigo Nogueira, Zhiying Jiang, Ronak Pradeep, and Jimmy Lin. 2020. Document Ranking with a Pretrained Sequence-to-Sequence Model. In Findings of EMNLP.
+% \bibitem{rankgpt} Weiwei Sun et al. 2023. Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents. In Proc. EMNLP.
+% \bibitem{rrf} Gordon V. Cormack, Charles L. A. Clarke, and Stefan Buettcher. 2009. Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. In Proc. SIGIR.
+% \bibitem{smucker} (already in paper.tex)
