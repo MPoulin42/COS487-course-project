@@ -1,0 +1,379 @@
+HF_HOME=/home/mathieu.poulin/netstore1/hf_cache python=/home/mathieu.poulin/netstore1/venvs/ir-project/bin/python
+Expansions: 500 cached, 0 to generate with Qwen/Qwen3-4B-Instruct-2507
+HF cache: removing ['Qwen/Qwen3-4B-Instruct-2507'] (8.0G)
+Loading dense retriever (models/dense/final, indexes/dense)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 19198.03it/s]
+wrote Poulin_paper_Model1_study.tsv
+wrote Poulin_paragraph_Model1_study.tsv
+wrote Poulin_paper_Model1_test.tsv
+wrote Poulin_paragraph_Model1_test.tsv
+Loading cleaned corpus neural_cache/corpus.pkl
+  LLM scores (paper): 15873 of 25000 pairs cached, 9127 to score
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 16253.94it/s]
+    2048/9127 pairs, 72.8 pairs/s, ETA 1.6 min
+    4096/9127 pairs, 71.4 pairs/s, ETA 1.2 min
+    6144/9127 pairs, 70.9 pairs/s, ETA 0.7 min
+    8192/9127 pairs, 70.7 pairs/s, ETA 0.2 min
+    9127/9127 pairs, 70.3 pairs/s, ETA 0.0 min
+wrote Poulin_paper_Model3_study.tsv
+  LLM scores (paper): 15803 of 25000 pairs cached, 9197 to score
+    2048/9197 pairs, 69.3 pairs/s, ETA 1.7 min
+    4096/9197 pairs, 69.7 pairs/s, ETA 1.2 min
+    6144/9197 pairs, 69.2 pairs/s, ETA 0.7 min
+    8192/9197 pairs, 69.3 pairs/s, ETA 0.2 min
+    9197/9197 pairs, 69.6 pairs/s, ETA 0.0 min
+wrote Poulin_paper_Model3_test.tsv
+  LLM scores (paragraph): 13784 of 25000 pairs cached, 11216 to score
+    2048/11216 pairs, 77.5 pairs/s, ETA 2.0 min
+    4096/11216 pairs, 77.0 pairs/s, ETA 1.5 min
+    6144/11216 pairs, 76.9 pairs/s, ETA 1.1 min
+    8192/11216 pairs, 77.3 pairs/s, ETA 0.7 min
+    10240/11216 pairs, 76.6 pairs/s, ETA 0.2 min
+    11216/11216 pairs, 76.7 pairs/s, ETA 0.0 min
+wrote Poulin_paragraph_Model3_study.tsv
+  LLM scores (paragraph): 13643 of 25000 pairs cached, 11357 to score
+    2048/11357 pairs, 77.0 pairs/s, ETA 2.0 min
+    4096/11357 pairs, 77.5 pairs/s, ETA 1.6 min
+    6144/11357 pairs, 77.0 pairs/s, ETA 1.1 min
+    8192/11357 pairs, 77.1 pairs/s, ETA 0.7 min
+    10240/11357 pairs, 77.3 pairs/s, ETA 0.2 min
+    11357/11357 pairs, 77.7 pairs/s, ETA 0.0 min
+wrote Poulin_paragraph_Model3_test.tsv
+Loaded qrels for 250 queries from /mnt/netstore1_datasets/IR26/Study_paper_qrel.tsv
+Loaded 250 queries from /mnt/netstore1_datasets/IR26/Study.json
+
+=== Mean metrics ===
+run                                  nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+NJMB_paper_bm25_study              0.3596        0.3119        0.3318        0.3096        0.0888        0.0776        0.0512        0.0432
+Poulin_paper_dense_study           0.4025        0.3350        0.3597        0.3356        0.0928        0.0832        0.0520        0.0456
+Poulin_paper_Model1_study          0.3777        0.2982        0.3213        0.2993        0.0904        0.0792        0.0576        0.0476
+Poulin_paper_Model2_study          0.4752        0.4255        0.4555        0.4191        0.1184        0.1000        0.0668        0.0552
+Poulin_paper_Model3_study          0.4856        0.4246        0.4517        0.4150        0.1208        0.1040        0.0712        0.0576
+
+=== Mean metrics by difficulty label ===
+
+NJMB_paper_bm25_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.4459        0.3827        0.4101        0.3826        0.1013        0.0907        0.0613        0.0520
+Medium (125)            0.4104        0.3652        0.3817        0.3583        0.1088        0.0944        0.0592        0.0504
+Hard (50)               0.1031        0.0726        0.0897        0.0783        0.0200        0.0160        0.0160        0.0120
+
+Poulin_paper_dense_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.4404        0.3630        0.4063        0.3823        0.0960        0.0853        0.0587        0.0493
+Medium (125)            0.4355        0.3679        0.3831        0.3596        0.1040        0.0960        0.0552        0.0512
+Hard (50)               0.2632        0.2110        0.2316        0.2055        0.0600        0.0480        0.0340        0.0260
+
+Poulin_paper_Model1_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.3792        0.2920        0.3289        0.2980        0.0853        0.0773        0.0587        0.0493
+Medium (125)            0.4026        0.3224        0.3421        0.3211        0.1008        0.0864        0.0608        0.0496
+Hard (50)               0.3134        0.2467        0.2576        0.2470        0.0720        0.0640        0.0480        0.0400
+
+Poulin_paper_Model2_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.5239        0.4748        0.5218        0.4776        0.1200        0.1040        0.0680        0.0560
+Medium (125)            0.5279        0.4770        0.5055        0.4741        0.1376        0.1168        0.0776        0.0656
+Hard (50)               0.2704        0.2228        0.2313        0.1938        0.0680        0.0520        0.0380        0.0280
+
+Poulin_paper_Model3_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.5190        0.4572        0.4994        0.4437        0.1253        0.1067        0.0733        0.0613
+Medium (125)            0.5460        0.4852        0.5104        0.4824        0.1376        0.1216        0.0800        0.0648
+Hard (50)               0.2845        0.2239        0.2333        0.2036        0.0720        0.0560        0.0460        0.0340
+
+=== Significance tests (two-sided; * = p < 0.05) ===
+
+A = NJMB_paper_bm25_study
+B = Poulin_paper_dense_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3596   0.4025  -0.0429     0.0299*      0.0285*    60/92/98
+nDCG@5           0.3119   0.3350  -0.0231      0.2965       0.2961   41/43/166
+MRR_lenient      0.3318   0.3597  -0.0279      0.2227       0.2210   56/88/106
+MRR_strict       0.3096   0.3356  -0.0260      0.2295       0.2252   52/84/114
+P@5_lenient      0.0888   0.0928  -0.0040      0.5362       0.6167   27/32/191
+P@5_strict       0.0776   0.0832  -0.0056      0.3280       0.4033   22/29/199
+P@10_lenient     0.0512   0.0520  -0.0008      0.8214       0.9073   33/34/183
+P@10_strict      0.0432   0.0456  -0.0024      0.4153       0.5000   24/30/196
+
+A = NJMB_paper_bm25_study
+B = Poulin_paper_Model1_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3596   0.3777  -0.0181      0.3949       0.3961    77/90/83
+nDCG@5           0.3119   0.2982   0.0137      0.5695       0.5689   56/43/151
+MRR_lenient      0.3318   0.3213   0.0106      0.6667       0.6648    71/87/92
+MRR_strict       0.3096   0.2993   0.0102      0.6576       0.6589   65/80/105
+P@5_lenient      0.0888   0.0904  -0.0016      0.8317       0.9106   36/37/177
+P@5_strict       0.0776   0.0792  -0.0016      0.8032       0.9052   31/33/186
+P@10_lenient     0.0512   0.0576  -0.0064      0.1377       0.1663   36/49/165
+P@10_strict      0.0432   0.0476  -0.0044      0.1985       0.2378   30/40/180
+
+A = NJMB_paper_bm25_study
+B = Poulin_paper_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3596   0.4752  -0.1156     0.0000*      0.0001*  38/102/110
+nDCG@5           0.3119   0.4255  -0.1136     0.0000*      0.0001*   23/63/164
+MRR_lenient      0.3318   0.4555  -0.1237     0.0000*      0.0001*   35/96/119
+MRR_strict       0.3096   0.4191  -0.1095     0.0000*      0.0001*   32/90/128
+P@5_lenient      0.0888   0.1184  -0.0296     0.0000*      0.0002*   16/51/183
+P@5_strict       0.0776   0.1000  -0.0224     0.0002*      0.0005*   14/42/194
+P@10_lenient     0.0512   0.0668  -0.0156     0.0000*      0.0001*   17/51/182
+P@10_strict      0.0432   0.0552  -0.0120     0.0000*      0.0001*   12/42/196
+
+A = NJMB_paper_bm25_study
+B = Poulin_paper_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3596   0.4856  -0.1260     0.0000*      0.0001*  31/110/109
+nDCG@5           0.3119   0.4246  -0.1127     0.0000*      0.0001*   18/61/171
+MRR_lenient      0.3318   0.4517  -0.1199     0.0000*      0.0001*  26/102/122
+MRR_strict       0.3096   0.4150  -0.1055     0.0000*      0.0001*   24/93/133
+P@5_lenient      0.0888   0.1208  -0.0320     0.0000*      0.0001*    9/47/194
+P@5_strict       0.0776   0.1040  -0.0264     0.0000*      0.0001*    6/39/205
+P@10_lenient     0.0512   0.0712  -0.0200     0.0000*      0.0001*    8/52/190
+P@10_strict      0.0432   0.0576  -0.0144     0.0000*      0.0001*    4/40/206
+
+A = Poulin_paper_dense_study
+B = Poulin_paper_Model1_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4025   0.3777   0.0248      0.1013       0.0993   78/72/100
+nDCG@5           0.3350   0.2982   0.0369     0.0379*      0.0396*   43/32/175
+MRR_lenient      0.3597   0.3213   0.0385     0.0417*      0.0420*   72/69/109
+MRR_strict       0.3356   0.2993   0.0363     0.0359*      0.0357*   69/63/118
+P@5_lenient      0.0928   0.0904   0.0024      0.6753       0.7802   24/21/205
+P@5_strict       0.0832   0.0792   0.0040      0.3852       0.5032   19/14/217
+P@10_lenient     0.0520   0.0576  -0.0056      0.0943       0.1174   24/37/189
+P@10_strict      0.0456   0.0476  -0.0020      0.4572       0.5471   20/25/205
+
+A = Poulin_paper_dense_study
+B = Poulin_paper_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4025   0.4752  -0.0727     0.0000*      0.0001*   37/86/127
+nDCG@5           0.3350   0.4255  -0.0905     0.0000*      0.0001*   17/60/173
+MRR_lenient      0.3597   0.4555  -0.0958     0.0000*      0.0001*   31/82/137
+MRR_strict       0.3356   0.4191  -0.0835     0.0001*      0.0001*   29/77/144
+P@5_lenient      0.0928   0.1184  -0.0256     0.0000*      0.0001*    7/37/206
+P@5_strict       0.0832   0.1000  -0.0168     0.0007*      0.0011*    7/29/214
+P@10_lenient     0.0520   0.0668  -0.0148     0.0000*      0.0001*    8/40/202
+P@10_strict      0.0456   0.0552  -0.0096     0.0001*      0.0004*    8/32/210
+
+A = Poulin_paper_dense_study
+B = Poulin_paper_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4025   0.4856  -0.0831     0.0000*      0.0001*  33/101/116
+nDCG@5           0.3350   0.4246  -0.0895     0.0000*      0.0001*   11/60/179
+MRR_lenient      0.3597   0.4517  -0.0919     0.0000*      0.0001*   29/94/127
+MRR_strict       0.3356   0.4150  -0.0794     0.0000*      0.0001*   31/85/134
+P@5_lenient      0.0928   0.1208  -0.0280     0.0000*      0.0001*    6/41/203
+P@5_strict       0.0832   0.1040  -0.0208     0.0000*      0.0001*    6/32/212
+P@10_lenient     0.0520   0.0712  -0.0192     0.0000*      0.0001*    7/49/194
+P@10_strict      0.0456   0.0576  -0.0120     0.0000*      0.0001*    6/36/208
+
+A = Poulin_paper_Model1_study
+B = Poulin_paper_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3777   0.4752  -0.0975     0.0000*      0.0001*   59/102/89
+nDCG@5           0.2982   0.4255  -0.1274     0.0000*      0.0001*   27/83/140
+MRR_lenient      0.3213   0.4555  -0.1343     0.0000*      0.0001*    56/97/97
+MRR_strict       0.2993   0.4191  -0.1197     0.0000*      0.0001*   52/91/107
+P@5_lenient      0.0904   0.1184  -0.0280     0.0001*      0.0002*   20/54/176
+P@5_strict       0.0792   0.1000  -0.0208     0.0011*      0.0022*   17/44/189
+P@10_lenient     0.0576   0.0668  -0.0092     0.0094*      0.0125*   23/44/183
+P@10_strict      0.0476   0.0552  -0.0076     0.0131*      0.0184*   18/38/194
+
+A = Poulin_paper_Model1_study
+B = Poulin_paper_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.3777   0.4856  -0.1079     0.0000*      0.0001*   47/107/96
+nDCG@5           0.2982   0.4246  -0.1264     0.0000*      0.0001*   20/81/149
+MRR_lenient      0.3213   0.4517  -0.1304     0.0000*      0.0001*   45/97/108
+MRR_strict       0.2993   0.4150  -0.1157     0.0000*      0.0001*   40/91/119
+P@5_lenient      0.0904   0.1208  -0.0304     0.0000*      0.0001*   15/51/184
+P@5_strict       0.0792   0.1040  -0.0248     0.0000*      0.0001*   12/43/195
+P@10_lenient     0.0576   0.0712  -0.0136     0.0001*      0.0002*   17/48/185
+P@10_strict      0.0476   0.0576  -0.0100     0.0005*      0.0006*   14/39/197
+
+A = Poulin_paper_Model2_study
+B = Poulin_paper_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4752   0.4856  -0.0104      0.3696       0.3638   48/76/126
+nDCG@5           0.4255   0.4246   0.0009      0.9401       0.9388   30/32/188
+MRR_lenient      0.4555   0.4517   0.0038      0.7928       0.7916   46/62/142
+MRR_strict       0.4191   0.4150   0.0040      0.7712       0.7773   43/58/149
+P@5_lenient      0.1184   0.1208  -0.0024      0.5496       0.6874    9/13/228
+P@5_strict       0.1000   0.1040  -0.0040      0.2260       0.3332    6/11/233
+P@10_lenient     0.0668   0.0712  -0.0044     0.0480*       0.0746    9/19/222
+P@10_strict      0.0552   0.0576  -0.0024      0.2014       0.2862    8/14/228
+
+Wrote per-query metrics to part3_paper_per_query.csv
+Wrote summary to part3_paper_summary.csv
+Wrote significance results to part3_paper_sig.csv
+Loaded qrels for 250 queries from /mnt/netstore1_datasets/IR26/Study_paragraph_qrel.tsv
+Loaded 250 queries from /mnt/netstore1_datasets/IR26/Study.json
+
+=== Mean metrics ===
+run                                      nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+NJMB_paragraph_bm25_study              0.4148        0.3536        0.4275        0.3557        0.1472        0.0928        0.0888        0.0528
+Poulin_paragraph_dense_study           0.5291        0.4493        0.5610        0.4704        0.2080        0.1320        0.1280        0.0748
+Poulin_paragraph_Model1_study          0.4450        0.3566        0.4528        0.3826        0.1720        0.1144        0.1084        0.0672
+Poulin_paragraph_Model2_study          0.6418        0.5872        0.7126        0.6288        0.2512        0.1640        0.1552        0.0928
+Poulin_paragraph_Model3_study          0.6234        0.5507        0.6899        0.5707        0.2488        0.1552        0.1580        0.0920
+
+=== Mean metrics by difficulty label ===
+
+NJMB_paragraph_bm25_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.6501        0.5910        0.6913        0.6087        0.2400        0.1547        0.1347        0.0840
+Medium (125)            0.4340        0.3515        0.4381        0.3458        0.1488        0.0928        0.0960        0.0552
+Hard (50)               0.0140        0.0029        0.0052        0.0012        0.0040        0.0000        0.0020        0.0000
+
+Poulin_paragraph_dense_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.6844        0.6243        0.7436        0.6527        0.2587        0.1787        0.1493        0.0960
+Medium (125)            0.5804        0.4923        0.6155        0.5158        0.2400        0.1472        0.1472        0.0832
+Hard (50)               0.1678        0.0793        0.1509        0.0833        0.0520        0.0240        0.0480        0.0220
+
+Poulin_paragraph_Model1_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.6127        0.5382        0.6376        0.5857        0.2160        0.1600        0.1293        0.0867
+Medium (125)            0.4503        0.3486        0.4554        0.3699        0.1840        0.1184        0.1192        0.0712
+Hard (50)               0.1801        0.1042        0.1691        0.1094        0.0760        0.0360        0.0500        0.0280
+
+Poulin_paragraph_Model2_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.7620        0.7174        0.8340        0.7420        0.3067        0.2000        0.1773        0.1093
+Medium (125)            0.7049        0.6418        0.7879        0.6963        0.2768        0.1792        0.1776        0.1032
+Hard (50)               0.3034        0.2554        0.3421        0.2904        0.1040        0.0720        0.0660        0.0420
+
+Poulin_paragraph_Model3_study
+label (n)                 nDCG        nDCG@5   MRR_lenient    MRR_strict   P@5_lenient    P@5_strict  P@10_lenient   P@10_strict
+Easy (75)               0.7819        0.7240        0.8644        0.7629        0.3040        0.1973        0.1760        0.1107
+Medium (125)            0.6881        0.6104        0.7670        0.6366        0.2784        0.1744        0.1808        0.1024
+Hard (50)               0.2238        0.1416        0.2353        0.1178        0.0920        0.0440        0.0740        0.0380
+
+=== Significance tests (two-sided; * = p < 0.05) ===
+
+A = NJMB_paragraph_bm25_study
+B = Poulin_paragraph_dense_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4148   0.5291  -0.1142     0.0000*      0.0001*   55/136/59
+nDCG@5           0.3536   0.4493  -0.0957     0.0001*      0.0001*   45/98/107
+MRR_lenient      0.4275   0.5610  -0.1335     0.0000*      0.0001*  39/107/104
+MRR_strict       0.3557   0.4704  -0.1146     0.0000*      0.0001*  41/102/107
+P@5_lenient      0.1472   0.2080  -0.0608     0.0000*      0.0001*   28/83/139
+P@5_strict       0.0928   0.1320  -0.0392     0.0000*      0.0001*   17/57/176
+P@10_lenient     0.0888   0.1280  -0.0392     0.0000*      0.0001*   23/83/144
+P@10_strict      0.0528   0.0748  -0.0220     0.0000*      0.0001*   15/61/174
+
+A = NJMB_paragraph_bm25_study
+B = Poulin_paragraph_Model1_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4148   0.4450  -0.0301      0.2032       0.1989   86/123/41
+nDCG@5           0.3536   0.3566  -0.0029      0.9111       0.9120    73/83/94
+MRR_lenient      0.4275   0.4528  -0.0253      0.4218       0.4185   72/103/75
+MRR_strict       0.3557   0.3826  -0.0268      0.3670       0.3723    68/97/85
+P@5_lenient      0.1472   0.1720  -0.0248     0.0359*      0.0382*   49/69/132
+P@5_strict       0.0928   0.1144  -0.0216     0.0076*      0.0094*   32/54/164
+P@10_lenient     0.0888   0.1084  -0.0196     0.0022*      0.0021*   43/70/137
+P@10_strict      0.0528   0.0672  -0.0144     0.0007*      0.0007*   29/58/163
+
+A = NJMB_paragraph_bm25_study
+B = Poulin_paragraph_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4148   0.6418  -0.2269     0.0000*      0.0001*   32/152/66
+nDCG@5           0.3536   0.5872  -0.2336     0.0000*      0.0001*   24/138/88
+MRR_lenient      0.4275   0.7126  -0.2851     0.0000*      0.0001*  20/117/113
+MRR_strict       0.3557   0.6288  -0.2731     0.0000*      0.0001*  19/116/115
+P@5_lenient      0.1472   0.2512  -0.1040     0.0000*      0.0001*  14/114/122
+P@5_strict       0.0928   0.1640  -0.0712     0.0000*      0.0001*    6/84/160
+P@10_lenient     0.0888   0.1552  -0.0664     0.0000*      0.0001*  12/111/127
+P@10_strict      0.0528   0.0928  -0.0400     0.0000*      0.0001*    5/81/164
+
+A = NJMB_paragraph_bm25_study
+B = Poulin_paragraph_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4148   0.6234  -0.2085     0.0000*      0.0001*   26/161/63
+nDCG@5           0.3536   0.5507  -0.1971     0.0000*      0.0001*   20/137/93
+MRR_lenient      0.4275   0.6899  -0.2624     0.0000*      0.0001*  15/121/114
+MRR_strict       0.3557   0.5707  -0.2150     0.0000*      0.0001*  17/118/115
+P@5_lenient      0.1472   0.2488  -0.1016     0.0000*      0.0001*  10/109/131
+P@5_strict       0.0928   0.1552  -0.0624     0.0000*      0.0001*    4/73/173
+P@10_lenient     0.0888   0.1580  -0.0692     0.0000*      0.0001*   2/115/133
+P@10_strict      0.0528   0.0920  -0.0392     0.0000*      0.0001*    1/81/168
+
+A = Poulin_paragraph_dense_study
+B = Poulin_paragraph_Model1_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.5291   0.4450   0.0841     0.0000*      0.0001*   119/77/54
+nDCG@5           0.4493   0.3566   0.0927     0.0000*      0.0001*   88/51/111
+MRR_lenient      0.5610   0.4528   0.1082     0.0000*      0.0001*   93/55/102
+MRR_strict       0.4704   0.3826   0.0878     0.0002*      0.0002*   87/54/109
+P@5_lenient      0.2080   0.1720   0.0360     0.0003*      0.0007*   66/30/154
+P@5_strict       0.1320   0.1144   0.0176     0.0124*      0.0156*   39/22/189
+P@10_lenient     0.1280   0.1084   0.0196     0.0001*      0.0003*   64/27/159
+P@10_strict      0.0748   0.0672   0.0076     0.0219*      0.0279*   37/20/193
+
+A = Poulin_paragraph_dense_study
+B = Poulin_paragraph_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.5291   0.6418  -0.1127     0.0000*      0.0001*   36/126/88
+nDCG@5           0.4493   0.5872  -0.1379     0.0000*      0.0001*  31/111/108
+MRR_lenient      0.5610   0.7126  -0.1516     0.0000*      0.0001*   23/82/145
+MRR_strict       0.4704   0.6288  -0.1585     0.0000*      0.0001*   17/90/143
+P@5_lenient      0.2080   0.2512  -0.0432     0.0000*      0.0001*   22/68/160
+P@5_strict       0.1320   0.1640  -0.0320     0.0000*      0.0001*    6/45/199
+P@10_lenient     0.1280   0.1552  -0.0272     0.0000*      0.0001*   14/67/169
+P@10_strict      0.0748   0.0928  -0.0180     0.0000*      0.0001*    3/42/205
+
+A = Poulin_paragraph_dense_study
+B = Poulin_paragraph_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.5291   0.6234  -0.0943     0.0000*      0.0001*   38/135/77
+nDCG@5           0.4493   0.5507  -0.1014     0.0000*      0.0001*   33/96/121
+MRR_lenient      0.5610   0.6899  -0.1289     0.0000*      0.0001*   23/85/142
+MRR_strict       0.4704   0.5707  -0.1003     0.0000*      0.0001*   22/87/141
+P@5_lenient      0.2080   0.2488  -0.0408     0.0000*      0.0001*   19/62/169
+P@5_strict       0.1320   0.1552  -0.0232     0.0000*      0.0003*    8/37/205
+P@10_lenient     0.1280   0.1580  -0.0300     0.0000*      0.0001*    9/69/172
+P@10_strict      0.0748   0.0920  -0.0172     0.0000*      0.0001*    1/42/207
+
+A = Poulin_paragraph_Model1_study
+B = Poulin_paragraph_Model2_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4450   0.6418  -0.1968     0.0000*      0.0001*   48/147/55
+nDCG@5           0.3566   0.5872  -0.2307     0.0000*      0.0001*   35/131/84
+MRR_lenient      0.4528   0.7126  -0.2598     0.0000*      0.0001*  36/110/104
+MRR_strict       0.3826   0.6288  -0.2463     0.0000*      0.0001*  29/110/111
+P@5_lenient      0.1720   0.2512  -0.0792     0.0000*      0.0001*   19/92/139
+P@5_strict       0.1144   0.1640  -0.0496     0.0000*      0.0001*   10/64/176
+P@10_lenient     0.1084   0.1552  -0.0468     0.0000*      0.0001*   12/92/146
+P@10_strict      0.0672   0.0928  -0.0256     0.0000*      0.0001*    5/60/185
+
+A = Poulin_paragraph_Model1_study
+B = Poulin_paragraph_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.4450   0.6234  -0.1784     0.0000*      0.0001*   42/150/58
+nDCG@5           0.3566   0.5507  -0.1941     0.0000*      0.0001*   31/126/93
+MRR_lenient      0.4528   0.6899  -0.2371     0.0000*      0.0001*  26/116/108
+MRR_strict       0.3826   0.5707  -0.1881     0.0000*      0.0001*  24/109/117
+P@5_lenient      0.1720   0.2488  -0.0768     0.0000*      0.0001*   14/88/148
+P@5_strict       0.1144   0.1552  -0.0408     0.0000*      0.0001*   10/55/185
+P@10_lenient     0.1084   0.1580  -0.0496     0.0000*      0.0001*    7/99/144
+P@10_strict      0.0672   0.0920  -0.0248     0.0000*      0.0001*    4/60/186
+
+A = Poulin_paragraph_Model2_study
+B = Poulin_paragraph_Model3_study
+metric           mean_A   mean_B     diff    t-test p   randomiz p     A/B/tie
+nDCG             0.6418   0.6234   0.0184      0.0977       0.1005   69/79/102
+nDCG@5           0.5872   0.5507   0.0365     0.0057*      0.0053*   59/54/137
+MRR_lenient      0.7126   0.6899   0.0227      0.1842       0.1874   37/42/171
+MRR_strict       0.6288   0.5707   0.0581     0.0012*      0.0010*   47/38/165
+P@5_lenient      0.2512   0.2488   0.0024      0.7332       0.8179   31/25/194
+P@5_strict       0.1640   0.1552   0.0088      0.0705       0.0972    19/9/222
+P@10_lenient     0.1552   0.1580  -0.0028      0.4005       0.4775   19/29/202
+P@10_strict      0.0928   0.0920   0.0008      0.6383       0.8254     8/7/235
+
+Wrote per-query metrics to part3_paragraph_per_query.csv
+Wrote summary to part3_paragraph_summary.csv
+Wrote significance results to part3_paragraph_sig.csv
+HF cache: removing ['Qwen/Qwen3-Reranker-0.6B'] (1.2G)

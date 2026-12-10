@@ -1,0 +1,140 @@
+% Slides for the Part 3 presentation (3 minutes). Compile: pdflatex slides_part3
+% First draft generated with Claude (Opus 5.5), Dec 2026, as permitted by the COS 487 AI policy.
+% Numbers come from part3_*_summary.csv / part3_*_sig.csv. Verified and adapted by: [Mathieu: confirm after review]
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{accent}{HTML}{1F5FAD}
+\definecolor{good}{HTML}{1E7B3A}
+\definecolor{bad}{HTML}{B3261E}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamerfont{frametitle}{series=\bfseries}
+
+\title{LLMs for Scientific Search}
+\subtitle{Query expansion, re-ranking and hybrid cascades over arXiv papers and paragraphs\\COS 487 Course Project, Part 3}
+\author{Mathieu Poulin}
+\date{December 10, 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Where Part 2 left off}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Task:} 34{,}308 arXiv papers, 2.27M paragraphs; top-100 papers and paragraphs per query; 250 Study queries with qrels.\\[0.8em]
+\textbf{Best so far:} fine-tuned dense bi-encoder (Part 2)\\
+paragraph nDCG \textbf{0.529} vs.\ BM25 0.415
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Three open problems}
+\begin{enumerate}
+\item Paraphrased \emph{Hard} queries
+\item Relevant document in the top 100, but not at rank 1
+\item BM25 and dense find \emph{different} documents (17--26\% top-10 overlap)
+\end{enumerate}
+\vspace{0.5em}
+\textbf{Part 3:} attack each with an open-weight LLM (Qwen3, Apache 2.0)
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Three LLM models}
+\centering
+\begin{tikzpicture}[node distance=4mm and 7mm, font=\small,
+  box/.style={draw, rounded corners, align=center, minimum height=8mm, inner sep=3pt},
+  llm/.style={box, fill=accent!12, draw=accent},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (q) {query};
+\node[llm, right=of q] (gen) {Qwen3-4B writes a\\pseudo-passage};
+\node[box, right=of gen] (d1) {dense search};
+\node[box, right=of d1, fill=good!10] (m1) {\textbf{Model 1}};
+\draw[arr] (q) -- (gen); \draw[arr] (gen) -- (d1); \draw[arr] (d1) -- (m1);
+\node[box, below=9mm of q] (q2) {query};
+\node[box, right=of q2] (d2) {dense top 100};
+\node[llm, right=of d2] (rr) {Qwen3-Reranker\\yes/no log-odds};
+\node[box, right=of rr, fill=good!10] (m2) {\textbf{Model 2}};
+\draw[arr] (q2) -- (d2); \draw[arr] (d2) -- (rr); \draw[arr] (rr) -- (m2);
+\node[box, below=9mm of q2] (q3) {query};
+\node[box, right=of q3] (f) {RRF(BM25, dense,\\Model 1) top 100};
+\node[llm, right=of f] (rr3) {same re-ranker};
+\node[box, right=of rr3] (f2) {RRF(fused, LLM)};
+\node[box, right=of f2, fill=good!10] (m3) {\textbf{Model 3}};
+\draw[arr] (q3) -- (f); \draw[arr] (f) -- (rr3); \draw[arr] (rr3) -- (f2); \draw[arr] (f2) -- (m3);
+\end{tikzpicture}\\[1em]
+\footnotesize Greedy decoding, every LLM output cached $\Rightarrow$ exactly reproducible. Nothing tuned on Study or Test (RRF $k=60$).
+\end{frame}
+
+\begin{frame}{Results on 250 Study queries}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.95\textwidth, height=0.55\textheight, bar width=9pt, ymin=0, ymax=0.85,
+  symbolic x coords={Paper nDCG@5, Paper MRR, Paragraph nDCG@5, Paragraph MRR}, xtick=data,
+  enlarge x limits=0.15, legend style={at={(0.5,1.03)}, anchor=south, legend columns=5, font=\footnotesize, draw=none},
+  ymajorgrids, tick label style={font=\footnotesize},
+  nodes near coords, every node near coord/.append style={font=\tiny, rotate=90, anchor=west},
+  nodes near coords style={/pgf/number format/fixed, /pgf/number format/precision=2, /pgf/number format/fixed zerofill}]
+\addplot[fill=gray!40] coordinates {(Paper nDCG@5,0.312) (Paper MRR,0.332) (Paragraph nDCG@5,0.354) (Paragraph MRR,0.428)};
+\addplot[fill=gray!80] coordinates {(Paper nDCG@5,0.335) (Paper MRR,0.360) (Paragraph nDCG@5,0.449) (Paragraph MRR,0.561)};
+\addplot[fill=bad!60] coordinates {(Paper nDCG@5,0.298) (Paper MRR,0.321) (Paragraph nDCG@5,0.357) (Paragraph MRR,0.453)};
+\addplot[fill=good!80] coordinates {(Paper nDCG@5,0.426) (Paper MRR,0.456) (Paragraph nDCG@5,0.587) (Paragraph MRR,0.713)};
+\addplot[fill=accent!70] coordinates {(Paper nDCG@5,0.425) (Paper MRR,0.452) (Paragraph nDCG@5,0.551) (Paragraph MRR,0.690)};
+\legend{BM25 (P1), Dense (P2), M1 expansion, M2 re-rank, M3 cascade}
+\end{axis}
+\end{tikzpicture}\\[0.2em]
+\footnotesize MRR = lenient (relevance $\ge 1$). M2 and M3 beat both baselines on \emph{all} 8 metrics at both levels (paired randomization test, $p<0.05$).\\
+M3 $\approx$ M2 on papers (best nDCG, 0.486); M3 $<$ M2 on paragraphs (significant for nDCG@5, strict MRR). M1 $<$ dense.
+\end{frame}
+
+\begin{frame}{What worked, what did not}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textcolor{good}{\textbf{Re-ranking (M2): reads query and document together}}
+\begin{itemize}\small
+\item Relevant at rank 1: 117 $\rightarrow$ \textbf{161} paragraph queries (58 fixed, 14 broken)
+\item Hard paragraph nDCG@5: 0.079 $\rightarrow$ \textbf{0.255}
+\item Limit: cannot help queries with nothing relevant in the dense top 100 (70 paper, 37 paragraph)
+\end{itemize}
+\vspace{0.4em}
+\textcolor{accent}{\textbf{Cascade (M3): more recall, diluted ranking}}
+\begin{itemize}\small
+\item Pool recall: 213 $\rightarrow$ 220 paragraph queries
+\item But the final RRF lets weak BM25 / M1 overrule the LLM on Hard queries
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textcolor{bad}{\textbf{Expansion (M1): the LLM invents details}}
+\begin{itemize}\small
+\item Only 34--40\% top-10 overlap with dense
+\item A question from a feature-space normalization paper $\rightarrow$ passage about a ``2024 study on gene-expression networks''; the relevant paragraph falls from rank 1 out of the top 100
+\item Helps only on Hard paper queries (nDCG@5 0.247 vs.\ 0.211)
+\end{itemize}
+\vspace{0.4em}
+\textbf{Cost} (one A5000): dense 1\,ms, expansion 0.29\,s, re-rank 1.3--1.5\,s per query
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Takeaways}
+\begin{itemize}
+\item A small (0.6B) open-weight LLM \textbf{re-ranker} on top of a fine-tuned dense retriever gives the largest gain of the whole project: paragraph MRR 0.561 $\rightarrow$ \textbf{0.713}.
+\item LLM \textbf{query expansion} hurts on average: generated passages hallucinate specifics and pull the query off topic.
+\item \textbf{Fusion} widens the candidate pool, but the final ranking should trust the LLM rather than average it with weak first stages.
+\item Next: LLM score alone over the fused pool; a larger re-ranker on the top 20--30; judge the unjudged paragraphs the re-ranker promotes.
+\end{itemize}
+\vfill
+\centering\footnotesize Qwen3 models (Apache 2.0); every LLM output cached for exact reproduction.
+\end{frame}
+
+
+\end{document}

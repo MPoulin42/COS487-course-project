@@ -26,3 +26,10 @@ paper/*.synctex.gz
 submission/
 smoke_out/
 smoke_cache/
+submission_part3/
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
